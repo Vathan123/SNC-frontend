@@ -554,7 +554,7 @@ export default function OrderDetailsPage() {
 
       {/* Print Option Modal */}
       {printModalOpen ? (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="snc-card w-full max-w-md p-6 space-y-4">
             <h3 className="text-base font-bold text-[#1F140E]">{t('print.chooseFormat')}</h3>
             <button
@@ -600,7 +600,7 @@ export default function OrderDetailsPage() {
 
       {/* Status Modal */}
       {statusModalOpen ? (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="snc-card w-full max-w-sm p-5 space-y-2">
             <h3 className="text-base font-bold text-[#1F140E] mb-3">{t('orders.changeStatus')}</h3>
             {ORDER_STATUSES.map((st) => (
@@ -630,7 +630,7 @@ export default function OrderDetailsPage() {
 
       {/* Driver Modal */}
       {driverModalOpen ? (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="snc-card w-full max-w-sm p-5 space-y-2">
             <h3 className="text-base font-bold text-[#1F140E] mb-3">{t('createOrder.assignedDriver')}</h3>
             <button
@@ -667,7 +667,7 @@ export default function OrderDetailsPage() {
 
       {/* Validate Items Modal */}
       {validateModalOpen ? (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="snc-card w-full max-w-md max-h-[80vh] flex flex-col overflow-hidden">
             <div className="px-5 py-4 border-b border-[#E8DFD5] flex items-center justify-between">
               <div>

@@ -172,7 +172,7 @@ export function PrintPreviewModal({
   );
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
       <div className="snc-card w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden bg-white">
         {/* Top Bar */}
         <div className="px-4 sm:px-5 py-3.5 border-b border-[#E8DFD5] flex flex-wrap items-center justify-between gap-3">

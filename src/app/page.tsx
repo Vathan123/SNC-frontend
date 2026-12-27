@@ -428,7 +428,7 @@ export default function DashboardPage() {
 
       {/* Combined Items List Modal */}
       {combinedOpen ? (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="snc-card w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
             <div className="px-5 py-4 border-b border-[#E8DFD5] flex items-center justify-between">
               <div>

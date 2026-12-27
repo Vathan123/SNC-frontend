@@ -463,7 +463,7 @@ export default function AdminPage() {
 
       {/* Category Modal */}
       {catModal.open ? (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
           <form onSubmit={saveCategory} className="snc-card w-full max-w-md p-6 space-y-3">
             <h3 className="text-base font-bold">
               {catModal.editing ? t('admin.editCategory') : t('admin.addCategory')}
@@ -527,7 +527,7 @@ export default function AdminPage() {
 
       {/* Item Modal */}
       {itemModal.open ? (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
           <form onSubmit={saveItem} className="snc-card w-full max-w-md p-6 space-y-3">
             <h3 className="text-base font-bold">
               {itemModal.editing ? t('admin.editItem') : t('admin.addItem')}
@@ -603,7 +603,7 @@ export default function AdminPage() {
 
       {/* Customer Modal */}
       {custModal.open ? (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
           <form onSubmit={saveCustomer} className="snc-card w-full max-w-md p-6 space-y-3">
             <h3 className="text-base font-bold">
               {custModal.editing ? t('admin.editCustomer') : t('admin.addCustomer')}
@@ -661,7 +661,7 @@ export default function AdminPage() {
 
       {/* User Modal */}
       {userModal.open ? (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
           <form onSubmit={saveUser} className="snc-card w-full max-w-md p-6 space-y-3">
             <h3 className="text-base font-bold">
               {userModal.editing ? t('admin.editUser') : t('admin.addUser')}
