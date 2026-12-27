@@ -1,0 +1,20 @@
+/** Design tokens matching the Sri Nilaya Catering Services brand & mobile UI. */
+export const colors = {
+  background: '#FAF7F2',
+  surface: '#FFFFFF',
+  surfaceMuted: '#F5EFE8',
+  border: '#E8DFD5',
+  primary: '#7C2D12',
+  primaryDark: '#5C1909',
+  primaryLight: '#F3D8CC',
+  gold: '#C9972C',
+  text: '#1F140E',
+  textSecondary: '#6E5C52',
+  textMuted: '#9A887E',
+  success: '#15803D',
+  successBg: '#DCFCE7',
+  warning: '#B45309',
+  warningBg: '#FEF3C7',
+  danger: '#B91C1C',
+  dangerBg: '#FEE2E2',
+} as const;
