@@ -10,6 +10,7 @@ import type { AppLanguage, UserProfile } from '@/types/api';
 
 const PRINT_OFFSET_X_KEY = 'sri_nilaya_print_offset_x';
 const PRINT_OFFSET_Y_KEY = 'sri_nilaya_print_offset_y';
+const DEFAULT_PRINT_OFFSET_Y_MM = 5;
 const THEME_STORAGE_KEY = 'sri_nilaya_theme';
 const FONT_SIZE_STORAGE_KEY = 'sri_nilaya_font_size';
 
@@ -56,7 +57,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<AppTheme>('light');
   const [fontSize, setFontSizeState] = useState<AppFontSize>('medium');
   const [printOffsetXmm, setPrintOffsetXmm] = useState(0);
-  const [printOffsetYmm, setPrintOffsetYmm] = useState(0);
+  const [printOffsetYmm, setPrintOffsetYmm] = useState(DEFAULT_PRINT_OFFSET_Y_MM);
   const [todayOrdersCount, setTodayOrdersCount] = useState(0);
   const loadedTokenRef = useRef<string | null>(null);
 
@@ -124,8 +125,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       } else {
         await applyLanguage('te');
       }
-      if (savedX) setPrintOffsetXmm(Number(savedX) || 0);
-      if (savedY) setPrintOffsetYmm(Number(savedY) || 0);
+      if (savedX !== null) {
+        const parsedX = Number(savedX);
+        if (Number.isFinite(parsedX)) setPrintOffsetXmm(parsedX);
+      }
+      if (savedY !== null) {
+        const parsedY = Number(savedY);
+        if (Number.isFinite(parsedY)) setPrintOffsetYmm(parsedY);
+      }
 
       const { data } = await supabase.auth.getSession();
       if (!mounted) return;

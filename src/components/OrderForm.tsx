@@ -19,7 +19,6 @@ import { VoiceFillButton } from '@/components/VoiceFillButton';
 import { useApp } from '@/context/AppContext';
 import { api } from '@/services/api';
 import {
-  categoryRequiresQuantity,
   categoryUsesKgsDefault,
   categoryUsesQuantity,
   type Category,
@@ -394,10 +393,9 @@ export function OrderForm({ editOrderId }: { editOrderId?: number }) {
       if (!r.selectedItemId) continue;
       const cat = catMap.get(r.categoryId);
       const usesQty = categoryUsesQuantity(cat?.name_en);
-      const reqQty = categoryRequiresQuantity(cat?.name_en);
       const qtyNum = r.quantity.trim() ? Number(r.quantity) : null;
-      if (reqQty && (!qtyNum || qtyNum <= 0)) {
-        setErrorMsg(`Quantity is required for ${cat?.name_en || 'item'}`);
+      if (qtyNum !== null && (Number.isNaN(qtyNum) || qtyNum <= 0)) {
+        setErrorMsg(`Quantity must be greater than 0 for ${cat?.name_en || 'item'}`);
         return;
       }
 

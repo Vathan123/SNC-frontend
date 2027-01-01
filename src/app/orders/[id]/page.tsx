@@ -23,7 +23,7 @@ import { ListRowsSkeleton, PageHeaderSkeleton, Skeleton } from '@/components/Ske
 import { useApp } from '@/context/AppContext';
 import { api } from '@/services/api';
 import { printOrderA4 } from '@/services/printOrder';
-import { shareOrderAsImage } from '@/services/shareOrder';
+import { shareOrderToWhatsApp } from '@/services/shareOrder';
 import {
   categoryUsesQuantity,
   type OrderDetail,
@@ -124,20 +124,22 @@ export default function OrderDetailsPage() {
   const handleShare = async () => {
     if (!order) return;
     try {
-      const result = await shareOrderAsImage(order, language, {
+      const result = await shareOrderToWhatsApp(order, language, {
         hideRate: isStaff,
         hideCharges: isStaff || isDriver,
       });
-      if (result === 'shared') {
-        setShareFeedback('Order image shared');
-      } else if (result === 'copied_and_downloaded') {
-        setShareFeedback('Order image downloaded & copied to clipboard');
+      if (result === 'no_phone') {
+        setShareFeedback('Customer phone number is not available');
+      } else if (result === 'whatsapp_copied') {
+        setShareFeedback('Opening WhatsApp (order image copied & downloaded)');
+      } else if (result === 'whatsapp_downloaded') {
+        setShareFeedback('Opening WhatsApp (order image downloaded)');
       } else {
-        setShareFeedback('Order image downloaded');
+        setShareFeedback('Opening WhatsApp');
       }
     } catch (err: unknown) {
       if (err instanceof Error && err.name === 'AbortError') return;
-      setShareFeedback('Unable to generate or share order image');
+      setShareFeedback('Unable to share order to WhatsApp');
     } finally {
       setTimeout(() => setShareFeedback(null), 3000);
     }

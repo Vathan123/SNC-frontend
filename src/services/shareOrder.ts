@@ -250,3 +250,78 @@ export async function shareOrderAsImage(
 
   return 'downloaded';
 }
+
+/**
+ * Normalize a customer phone number to digits with country code for `wa.me` links.
+ * Defaults 10-digit Indian numbers (and 11-digit `0`-prefixed numbers) to `+91`.
+ */
+export function formatWhatsAppPhone(phoneNumber?: string | null): string | null {
+  if (!phoneNumber) return null;
+  const digits = phoneNumber.replace(/\D/g, '');
+  if (!digits) return null;
+  if (digits.length === 10) return `91${digits}`;
+  if (digits.length === 11 && digits.startsWith('0')) return `91${digits.slice(1)}`;
+  if (digits.length >= 10) return digits;
+  return null;
+}
+
+export function buildWhatsAppShareUrl(phoneNumber?: string | null): string | null {
+  const waPhone = formatWhatsAppPhone(phoneNumber);
+  if (!waPhone) return null;
+  return `https://wa.me/${waPhone}`;
+}
+
+export async function shareOrderToWhatsApp(
+  order: OrderDetail,
+  language: AppLanguage,
+  options: { hideRate: boolean; hideCharges: boolean }
+): Promise<'whatsapp_copied' | 'whatsapp_downloaded' | 'whatsapp_only' | 'no_phone'> {
+  const whatsappUrl = buildWhatsAppShareUrl(order.customer.phone_number);
+  if (!whatsappUrl) {
+    return 'no_phone';
+  }
+
+  // Open synchronously within the click gesture so browser popup blockers allow it
+  const waWindow = typeof window !== 'undefined' ? window.open('about:blank', '_blank') : null;
+  let assetResult: 'copied' | 'downloaded' | 'none' = 'none';
+
+  try {
+    const blob = await generateOrderShareImageBlob(order, language, options);
+    const fileName = `order-${order.order_id}.png`;
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    assetResult = 'downloaded';
+
+    if (
+      typeof navigator !== 'undefined' &&
+      navigator.clipboard &&
+      typeof ClipboardItem !== 'undefined'
+    ) {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        assetResult = 'copied';
+      } catch {
+        // Clipboard write may fail if document lost focus; download still succeeded
+      }
+    }
+  } catch {
+    // Still navigate to WhatsApp even if image generation fails
+  }
+
+  if (waWindow && !waWindow.closed) {
+    waWindow.location.href = whatsappUrl;
+  } else if (typeof window !== 'undefined') {
+    window.location.assign(whatsappUrl);
+  }
+
+  if (assetResult === 'copied') return 'whatsapp_copied';
+  if (assetResult === 'downloaded') return 'whatsapp_downloaded';
+  return 'whatsapp_only';
+}
