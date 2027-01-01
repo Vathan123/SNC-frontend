@@ -346,21 +346,26 @@ export function OrderForm({ editOrderId }: { editOrderId?: number }) {
     }
   };
 
-  const addRow = (categoryId?: number) => {
+  const addRow = (categoryId?: number, afterRowKey?: string) => {
     const fallbackCat = categoryId ?? categories[0]?.id ?? 1;
     const cat = catMap.get(fallbackCat);
-    setRows((prev) => [
-      ...prev,
-      {
-        rowKey: `row-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        categoryId: fallbackCat,
-        selectedItemId: null,
-        customNameEn: '',
-        customNameTePreview: '',
-        customQtyType: categoryUsesKgsDefault(cat?.name_en) ? 'KGS' : 'PCS',
-        quantity: '',
-      },
-    ]);
+    const newRow: DraftRow = {
+      rowKey: `row-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      categoryId: fallbackCat,
+      selectedItemId: null,
+      customNameEn: '',
+      customNameTePreview: '',
+      customQtyType: categoryUsesKgsDefault(cat?.name_en) ? 'KGS' : 'PCS',
+      quantity: '',
+    };
+    setRows((prev) => {
+      if (!afterRowKey) return [...prev, newRow];
+      const idx = prev.findIndex((r) => r.rowKey === afterRowKey);
+      if (idx === -1) return [...prev, newRow];
+      const next = [...prev];
+      next.splice(idx + 1, 0, newRow);
+      return next;
+    });
   };
 
   const removeRow = (rowKey: string) => {
@@ -850,7 +855,15 @@ export function OrderForm({ editOrderId }: { editOrderId?: number }) {
                     />
                   ) : null}
 
-                  <div className="flex items-center gap-1 ml-auto">
+                  <div className="flex items-center gap-1.5 ml-auto">
+                    <button
+                      type="button"
+                      onClick={() => addRow(row.categoryId, row.rowKey)}
+                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F5EFE8] text-[#7C2D12] text-xs font-semibold hover:bg-[#F3D8CC]/60 cursor-pointer whitespace-nowrap"
+                    >
+                      <HugeiconsIcon icon={Add01Icon} size={13} />
+                      {t('createOrder.addItemInCategory')}
+                    </button>
                     <button
                       type="button"
                       disabled={idx === 0}

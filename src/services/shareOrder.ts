@@ -281,24 +281,13 @@ export async function shareOrderToWhatsApp(
     return 'no_phone';
   }
 
-  // Open synchronously within the click gesture so browser popup blockers allow it
-  const waWindow = typeof window !== 'undefined' ? window.open('about:blank', '_blank') : null;
   let assetResult: 'copied' | 'downloaded' | 'none' = 'none';
 
   try {
     const blob = await generateOrderShareImageBlob(order, language, options);
     const fileName = `order-${order.order_id}.png`;
 
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    assetResult = 'downloaded';
-
+    // Copy to clipboard BEFORE opening WhatsApp so this document still has focus
     if (
       typeof navigator !== 'undefined' &&
       navigator.clipboard &&
@@ -308,17 +297,30 @@ export async function shareOrderToWhatsApp(
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
         assetResult = 'copied';
       } catch {
-        // Clipboard write may fail if document lost focus; download still succeeded
+        // Fallback to download only if clipboard permission is denied
       }
+    }
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if (assetResult === 'none') {
+      assetResult = 'downloaded';
     }
   } catch {
     // Still navigate to WhatsApp even if image generation fails
   }
 
-  if (waWindow && !waWindow.closed) {
-    waWindow.location.href = whatsappUrl;
-  } else if (typeof window !== 'undefined') {
-    window.location.assign(whatsappUrl);
+  if (typeof window !== 'undefined') {
+    const waWindow = window.open(whatsappUrl, '_blank');
+    if (!waWindow) {
+      window.location.assign(whatsappUrl);
+    }
   }
 
   if (assetResult === 'copied') return 'whatsapp_copied';
