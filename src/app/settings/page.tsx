@@ -5,6 +5,7 @@ import {
   Logout01Icon,
   Moon02Icon,
   PrinterIcon,
+  Share01Icon,
   Sun03Icon,
   TextFontIcon,
   TranslationIcon,
@@ -16,6 +17,13 @@ import { useTranslation } from 'react-i18next';
 
 import { useApp, type AppFontSize } from '@/context/AppContext';
 import { printAlignmentTestA4 } from '@/services/printOrder';
+import type { WhatsAppMode } from '@/services/shareOrder';
+
+const WHATSAPP_MODE_OPTIONS: { key: WhatsAppMode; label: string; desc: string }[] = [
+  { key: 'auto', label: 'Auto (Ask)', desc: 'Opens wa.me (choose App or Web)' },
+  { key: 'web', label: 'WhatsApp Web', desc: 'Opens web.whatsapp.com directly' },
+  { key: 'app', label: 'WhatsApp App', desc: 'Opens Desktop App directly' },
+];
 
 const FONT_OPTIONS: { key: AppFontSize; label: string; sample: string }[] = [
   { key: 'low', label: 'Low', sample: '14px' },
@@ -36,7 +44,9 @@ export default function SettingsPage() {
     setFontSize,
     printOffsetXmm,
     printOffsetYmm,
+    whatsappMode,
     setPrintOffsets,
+    setWhatsappMode,
     signOut,
   } = useApp();
 
@@ -267,6 +277,47 @@ export default function SettingsPage() {
           </div>
         </div>
       ) : null}
+
+      {/* WhatsApp Share Mode Section */}
+      <div className="space-y-2">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E5C52] px-1">
+          WhatsApp Share
+        </p>
+        <div className="snc-card p-4 space-y-3">
+          <div className="flex items-center gap-2.5 text-sm font-semibold text-[#1F140E]">
+            <span className="w-8 h-8 rounded-full bg-[#F5EFE8] flex items-center justify-center text-[#6E5C52]">
+              <HugeiconsIcon icon={Share01Icon} size={16} />
+            </span>
+            <span>Open WhatsApp Using</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {WHATSAPP_MODE_OPTIONS.map((opt) => {
+              const active = whatsappMode === opt.key;
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => setWhatsappMode(opt.key)}
+                  className={`px-3 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#7C2D12] text-white border-[#7C2D12]'
+                      : 'bg-[#FAF7F2] text-[#1F140E] border-[#E8DFD5] hover:bg-[#F5EFE8]'
+                  }`}
+                >
+                  <div className="text-xs font-bold">{opt.label}</div>
+                  <div
+                    className={`text-[10px] mt-0.5 ${
+                      active ? 'text-white/80' : 'text-[#6E5C52]'
+                    }`}
+                  >
+                    {opt.desc}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
 
       {/* Account & Sign Out Card */}
       <div className="snc-card px-5 py-4 flex flex-wrap items-center justify-between gap-4">

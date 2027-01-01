@@ -5,6 +5,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 
 import i18n, { LANGUAGE_STORAGE_KEY } from '@/i18n';
 import { api, setApiAccessToken } from '@/services/api';
+import type { WhatsAppMode } from '@/services/shareOrder';
 import { supabase } from '@/services/supabase';
 import type { AppLanguage, UserProfile } from '@/types/api';
 
@@ -13,6 +14,7 @@ const PRINT_OFFSET_Y_KEY = 'sri_nilaya_print_offset_y';
 const DEFAULT_PRINT_OFFSET_Y_MM = 5;
 const THEME_STORAGE_KEY = 'sri_nilaya_theme';
 const FONT_SIZE_STORAGE_KEY = 'sri_nilaya_font_size';
+const WHATSAPP_MODE_STORAGE_KEY = 'sri_nilaya_whatsapp_mode';
 
 export type AppTheme = 'light' | 'dark';
 export type AppFontSize = 'low' | 'medium' | 'high' | 'xl';
@@ -35,12 +37,14 @@ interface AppContextValue {
   fontSize: AppFontSize;
   printOffsetXmm: number;
   printOffsetYmm: number;
+  whatsappMode: WhatsAppMode;
   todayOrdersCount: number;
   setTodayOrdersCount: (count: number) => void;
   setLanguage: (lang: AppLanguage) => Promise<void>;
   setTheme: (theme: AppTheme) => void;
   setFontSize: (size: AppFontSize) => void;
   setPrintOffsets: (x: number, y: number) => void;
+  setWhatsappMode: (mode: WhatsAppMode) => void;
   refreshProfile: (accessToken?: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -58,6 +62,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [fontSize, setFontSizeState] = useState<AppFontSize>('medium');
   const [printOffsetXmm, setPrintOffsetXmm] = useState(0);
   const [printOffsetYmm, setPrintOffsetYmm] = useState(DEFAULT_PRINT_OFFSET_Y_MM);
+  const [whatsappMode, setWhatsappModeState] = useState<WhatsAppMode>('auto');
   const [todayOrdersCount, setTodayOrdersCount] = useState(0);
   const loadedTokenRef = useRef<string | null>(null);
 
@@ -105,6 +110,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         typeof window !== 'undefined' ? window.localStorage.getItem(PRINT_OFFSET_X_KEY) : null;
       const savedY =
         typeof window !== 'undefined' ? window.localStorage.getItem(PRINT_OFFSET_Y_KEY) : null;
+      const savedWaMode =
+        typeof window !== 'undefined'
+          ? window.localStorage.getItem(WHATSAPP_MODE_STORAGE_KEY)
+          : null;
 
       if (savedTheme === 'dark' || savedTheme === 'light') {
         setThemeState(savedTheme);
@@ -132,6 +141,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (savedY !== null) {
         const parsedY = Number(savedY);
         if (Number.isFinite(parsedY)) setPrintOffsetYmm(parsedY);
+      }
+      if (savedWaMode === 'auto' || savedWaMode === 'web' || savedWaMode === 'app') {
+        setWhatsappModeState(savedWaMode);
       }
 
       const { data } = await supabase.auth.getSession();
@@ -210,6 +222,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const setWhatsappMode = useCallback((mode: WhatsAppMode) => {
+    setWhatsappModeState(mode);
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(WHATSAPP_MODE_STORAGE_KEY, mode);
+    }
+  }, []);
+
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
     setUserProfile(null);
@@ -230,12 +249,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         fontSize,
         printOffsetXmm,
         printOffsetYmm,
+        whatsappMode,
         todayOrdersCount,
         setTodayOrdersCount,
         setLanguage,
         setTheme,
         setFontSize,
         setPrintOffsets,
+        setWhatsappMode,
         refreshProfile,
         signOut,
       }}

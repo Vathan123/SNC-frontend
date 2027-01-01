@@ -53,7 +53,14 @@ export default function OrderDetailsPage() {
   const params = useParams();
   const router = useRouter();
   const orderId = Number(params?.id);
-  const { userProfile, language, printOffsetXmm, printOffsetYmm, setPrintOffsets } = useApp();
+  const {
+    userProfile,
+    language,
+    printOffsetXmm,
+    printOffsetYmm,
+    whatsappMode,
+    setPrintOffsets,
+  } = useApp();
 
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -127,6 +134,7 @@ export default function OrderDetailsPage() {
       const result = await shareOrderToWhatsApp(order, language, {
         hideRate: isStaff,
         hideCharges: isStaff || isDriver,
+        whatsappMode,
       });
       if (result === 'no_phone') {
         setShareFeedback('Customer phone number is not available');

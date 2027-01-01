@@ -265,18 +265,28 @@ export function formatWhatsAppPhone(phoneNumber?: string | null): string | null 
   return null;
 }
 
-export function buildWhatsAppShareUrl(phoneNumber?: string | null): string | null {
+export type WhatsAppMode = 'auto' | 'web' | 'app';
+
+export function buildWhatsAppShareUrl(
+  phoneNumber?: string | null,
+  mode: WhatsAppMode = 'auto'
+): string | null {
   const waPhone = formatWhatsAppPhone(phoneNumber);
   if (!waPhone) return null;
+  if (mode === 'web') return `https://web.whatsapp.com/send?phone=${waPhone}`;
+  if (mode === 'app') return `whatsapp://send?phone=${waPhone}`;
   return `https://wa.me/${waPhone}`;
 }
 
 export async function shareOrderToWhatsApp(
   order: OrderDetail,
   language: AppLanguage,
-  options: { hideRate: boolean; hideCharges: boolean }
+  options: { hideRate: boolean; hideCharges: boolean; whatsappMode?: WhatsAppMode }
 ): Promise<'whatsapp_copied' | 'whatsapp_downloaded' | 'whatsapp_only' | 'no_phone'> {
-  const whatsappUrl = buildWhatsAppShareUrl(order.customer.phone_number);
+  const whatsappUrl = buildWhatsAppShareUrl(
+    order.customer.phone_number,
+    options.whatsappMode ?? 'auto'
+  );
   if (!whatsappUrl) {
     return 'no_phone';
   }
